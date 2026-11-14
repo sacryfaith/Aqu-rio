@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo de Aquário</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+        body {
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="aquario" width="900" height="500">
+    </canvas>
+    <script type="module">
+
+        const canvas = document.getElementById("aquario");
+        const ctx = canvas.getContext("2d");
+
+        //Desenha o fundo do aquário e deixa a imagem nas dimensões corretas, centralizada, sem distorção e cobrindo toda a tela
+        const fundo = new Image();
+        fundo.onload = function(){
+            ctx.imageSmoothingEnabled = false;
+            const escala = Math.max(
+                canvas.width / fundo.width,
+                canvas.height / fundo.height
+        );
+        const largura = fundo.width * escala;
+        const altura = fundo.height * escala;
+
+        const x = (canvas.width - largura) / 2;
+        const y = (canvas.height - altura) / 2;
+        ctx.drawImage(fundo, x, y, largura, altura);
+        };
+
+        fundo.src = "Imagens/fundoDoAquario.jpg";
+
+    </script>
+
+</body>
+</html>
