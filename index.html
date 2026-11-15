@@ -49,6 +49,92 @@
         };
 
         fundo.src = "Imagens/fundoDoAquario.jpg";
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //Objetos de cada peixe, que contém suas coordanas no spritesheet
+
+        const peixePalhaco = {sx: 0, sy: 0, width: 256, height: 170.67};
+
+        const peixeAzul = {sx: 768, sy: 0, width: 256, height: 170.67};
+
+        const peixeAnjo = {sx: 0, sy: 170.67, width: 256, height: 170.67};
+
+        const peixeVermelho = {sx: 768, sy: 170.67, width: 256, height: 170.67};
+
+        const peixeDourado = {sx: 0, sy: 341.33, width: 256, height: 170.67};
+
+        const peixeKoi = {sx: 768, sy: 341.33, width: 256, height: 170.67};
+
+        const peixeTetra = {sx: 0, sy: 512, width: 256, height: 170.67};
+
+        const peixeBaiacu = {sx: 768, sy: 512, width: 256, height: 170.67};
+
+        const peixeListradoRox = {sx: 0, sy: 682.67, width: 256, height: 170.67};
+
+        const peixeListradoAm = {sx: 768, sy: 682.67, width: 256, height: 170.67};
+
+        const peixeGuppy = {sx: 0, sy: 853.33, width: 256, height: 170.67};
+
+        const peixeBeta = {sx: 768, sy: 853.33, width: 256, height: 170.67};
+
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //Arrays com os peixes
+
+        const especies = [
+            peixePalhaco,
+            peixeAzul,
+            peixeAnjo,
+            peixeVermelho,
+            peixeDourado,
+            peixeKoi,
+            peixeTetra,
+            peixeBaiacu,
+            peixeListradoRox,
+            peixeListradoAm,
+            peixeGuppy,
+            peixeBeta
+        ];
+
+       // Carregamento do spritesheet
+const spritePeixes1 = new Image();
+
+// Função para desenhar o peixe-palhaço
+function desenharPeixe() {
+    ctx.drawImage(
+        spritePeixes1,
+        peixePalhaco.sx,
+        peixePalhaco.sy,
+        peixePalhaco.width,
+        peixePalhaco.height,
+        100,
+        100,
+        100,
+        60
+    );
+}
+
+// Quando o spritesheet terminar de carregar
+spritePeixes1.onload = function() {
+    desenharPeixe();
+};
+
+spritePeixes1.src = "Imagens/spritePeixes1.png";
+
+// Quando as imagens terminarem de carregar
+fundo.onload = desenharCena;
+spritePeixes1.onload = desenharCena;
+
+// Caminhos das imagens
+fundo.src = "Imagens/fundoDoAquario.jpg";
+spritePeixes1.src = "Imagens/spritePeixes1.png";
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     </script>
 
