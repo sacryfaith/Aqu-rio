@@ -30,4 +30,28 @@ canvas {
     font-size: 16px;
     cursor: pointer;
 }
+#galeriaPeixes {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 12px;
+    z-index: 20;
+    text-align: center;
+}
+#listaPeixes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+#listaPeixes canvas {
+    width: 100px;
+    height: 70px;
+    display: block;
+}
         
