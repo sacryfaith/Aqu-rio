@@ -19,30 +19,29 @@ fundo.src = "Imagens/fundoDoAquario.jpg";
 
 //Objetos de cada peixe, que contém suas coordanas no spritesheet
 
+const peixePalhaco = {nome: "Peixe-palhaço", sx: 0, sy: 24, width: 256, height: 150, contadorMovimento: 0};
 
-const peixePalhaco = {nome: "Peixe-palhaço", sx: 0, sy: 24, width: 256, height: 150};
+const peixeAzul = {nome: "Peixe azul", sx: 768, sy: 19, width: 256, height: 148, contadorMovimento: 0};
 
-const peixeAzul = {nome: "Peixe azul", sx: 768, sy: 19, width: 256, height: 148};
+const peixeAnjo = {nome: "Peixe anjo", sx: 0, sy: 180, width: 256, height: 192, contadorMovimento: 0};
 
-const peixeAnjo = {nome: "Peixe anjo", sx: 0, sy: 180, width: 256, height: 192};
+const peixeVermelho = {nome: "Peixe vermelho", sx: 768, sy: 181, width: 256, height: 176, contadorMovimento: 0};
 
-const peixeVermelho = {nome: "Peixe vermelho", sx: 768, sy: 181, width: 256, height: 176};
+const peixeDourado = {nome: "Peixe dourado", sx: 0, sy: 375, width: 256, height: 157, contadorMovimento: 0};
 
-const peixeDourado = {nome: "Peixe dourado", sx: 0, sy: 375, width: 256, height: 157};
+const peixeKoi = {nome: "Koi", sx: 768, sy: 361, width: 256, height: 151, contadorMovimento: 0};
 
-const peixeKoi = {nome: "Koi", sx: 768, sy: 361, width: 256, height: 151};
+const peixeTetra = {nome: "Tetra", sx: 0, sy: 530, width: 259, height: 124, contadorMovimento: 0};
 
-const peixeTetra = {nome: "Tetra", sx: 0, sy: 530, width: 259, height: 124};
+const peixeBaiacu = {nome: "Baiacu", sx: 768, sy: 519, width: 256, height: 151, contadorMovimento: 0};
 
-const peixeBaiacu = {nome: "Baiacu", sx: 768, sy: 519, width: 256, height: 151};
+const peixeListradoRox = {nome: "Peixe listrado roxo", sx: 0, sy: 672, width: 256, height: 146, contadorMovimento: 0};
 
-const peixeListradoRox = {nome: "Peixe listrado roxo", sx: 0, sy: 672, width: 256, height: 146};
+const peixeListradoAm = {nome: "Peixe listrado amarelo", sx: 768, sy: 673, width: 256, height: 151, contadorMovimento: 0};
 
-const peixeListradoAm = {nome: "Peixe listrado amarelo", sx: 768, sy: 673, width: 256, height: 151};
+const peixeGuppy = {nome: "Guppy", sx: 0, sy: 839, width: 256, height: 147, contadorMovimento: 0};
 
-const peixeGuppy = {nome: "Guppy", sx: 0, sy: 839, width: 256, height: 147};
-
-const peixeBeta = {nome: "Peixe beta", sx: 768, sy: 822, width: 256, height: 172};
+const peixeBeta = {nome: "Peixe beta", sx: 768, sy: 822, width: 256, height: 172, contadorMovimento: 0};
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -51,9 +50,13 @@ const peixe1 = {
     posX: 100,
     posY: 100,
     velocidade: 0.7,
+    velocidadeY: 0,
+    velocidadeYAlvo: 0,
+    velocidadeXAlvo: 0.7,
     direcao: 1,
     frameAtual: 0,
     contadorFrame: 0,
+    contadorHorizontal: 0,
     largura: 100,
     altura: 60
 };
@@ -63,14 +66,47 @@ const peixe2 = {
     posX: 300,
     posY: 250,
     velocidade: 1,
+    velocidadeY: 0,
+    velocidadeYAlvo: 0,
+    velocidadeXAlvo: 0.7,
     direcao: 1,
     frameAtual: 0,
     contadorFrame: 0,
+    contadorHorizontal: 0,
     largura: 100,
     altura: 60
 };
 
 const peixes = [peixe1, peixe2];
+
+canvas.addEventListener("click", function(event) {
+
+    const retangulo = canvas.getBoundingClientRect();
+
+    const mouseX = (event.clientX - retangulo.left) *
+                   (canvas.width / retangulo.width);
+
+    const mouseY = (event.clientY - retangulo.top) *
+                   (canvas.height / retangulo.height);
+
+    for (let i = 0; i < peixes.length; i++) {
+    let peixe = peixes[i];
+
+    if (
+        mouseX >= peixe.posX &&
+        mouseX <= peixe.posX + peixe.largura &&
+        mouseY >= peixe.posY &&
+        mouseY <= peixe.posY + peixe.altura
+    ) {
+        console.log("Peixe removido:", peixe.especie.nome);
+        peixes.splice(i, 1);
+        break;
+    }
+    }
+
+    console.log("Clique em:", mouseX, mouseY);
+
+});
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -103,33 +139,39 @@ spritePeixes1.src = "Imagens/spritePeixes1.png";
 function desenharPeixe(peixe) {
     ctx.save();
 
-    if (peixe.direcao === -1) {
-        ctx.scale(-1, 1);
+    // Posiciona o ponto de rotação no centro do peixe
+    ctx.translate(
+        peixe.posX + peixe.largura / 2,
+        peixe.posY + peixe.altura / 2
+    );
 
-        ctx.drawImage(
-            spritePeixes1,
-            peixe.especie.sx + framesPeixe[peixe.frameAtual],
-            peixe.especie.sy,
-            peixe.especie.width,
-            peixe.especie.height,
-            -peixe.posX - peixe.largura,
-            peixe.posY,
-            peixe.largura,
-            peixe.altura
-        );
-    } else {
-        ctx.drawImage(
-            spritePeixes1,
-            peixe.especie.sx + framesPeixe[peixe.frameAtual],
-            peixe.especie.sy,
-            peixe.especie.width,
-            peixe.especie.height,
-            peixe.posX,
-            peixe.posY,
-            peixe.largura,
-            peixe.altura
-        );
+    // Calcula a inclinação de acordo com o movimento
+    let angulo = Math.atan2(
+        peixe.velocidadeY,
+        Math.abs(peixe.velocidade)
+    );
+
+    // Corrige a inclinação quando o peixe nada para a esquerda
+    if (peixe.direcao === -1) {
+        angulo = -angulo;
     }
+
+    ctx.rotate(angulo);
+
+    // Vira a imagem horizontalmente quando necessário
+    ctx.scale(peixe.direcao, 1);
+
+    ctx.drawImage(
+        spritePeixes1,
+        peixe.especie.sx + framesPeixe[peixe.frameAtual],
+        peixe.especie.sy,
+        peixe.especie.width,
+        peixe.especie.height,
+        -peixe.largura / 2,
+        -peixe.altura / 2,
+        peixe.largura,
+        peixe.altura
+    );
 
     ctx.restore();
 }
@@ -138,7 +180,21 @@ function desenharPeixe(peixe) {
 //Animação do peixe que faz ele andar
 function animar(peixe) {
     // Atualiza a posição do peixe
+    peixe.contadorMovimento++;
+
+    if (peixe.contadorMovimento >= 180) {
+        if (peixe.velocidadeYAlvo === 0) {
+            peixe.velocidadeYAlvo = Math.random() * 2 - 1;
+        } else {
+            peixe.velocidadeYAlvo = 0;
+        }
+
+        peixe.contadorMovimento = 0;
+    }
+    peixe.velocidadeY +=(peixe.velocidadeYAlvo - peixe.velocidadeY) * 0.02;
+    peixe.velocidade += (peixe.velocidadeXAlvo - peixe.velocidade) * 0.02;
     peixe.posX += peixe.velocidade;
+    peixe.posY += peixe.velocidadeY;
     //contar quantas atualizações da animação aconteceram.
     peixe.contadorFrame += 1;
     //Define quando ele deve mudar de frame 
@@ -155,6 +211,23 @@ function animar(peixe) {
     if (peixe.posX <= 0) {
         peixe.velocidade = Math.abs(peixe.velocidade);
         peixe.direcao = 1;
+    }
+    // Verifica se chegou ao fundo do aquário
+    if (peixe.posY + peixe.altura >= canvas.height) {
+        peixe.posY = canvas.height - peixe.altura;
+        peixe.velocidadeY = -Math.abs(peixe.velocidadeY);
+        peixe.velocidadeYAlvo = -Math.abs(peixe.velocidadeYAlvo);
+    }
+
+    // Verifica se chegou ao topo do aquário
+    if (peixe.posY <= 0) {
+        
+        peixe.posY = 0;
+        peixe.velocidadeY = Math.abs(peixe.velocidadeY);
+
+        if (peixe.velocidadeYAlvo < 0) {
+            peixe.velocidadeYAlvo = Math.abs(peixe.velocidadeYAlvo);
+        }
     }
     
 }
@@ -208,7 +281,7 @@ const framesPeixe = [0, 256, 512]
 function gerarPosicaoLivre() {
     const largura = 100;
     const altura = 60;
-    const margem = 20;
+    const margem = 60;
 
     for (let tentativa = 0; tentativa < 100; tentativa++) {
         const x = Math.random() * (canvas.width - largura);
@@ -270,9 +343,14 @@ function criarGaleria() {
             posX: Math.random() * (canvas.width - 100),
             posY: Math.random() * (canvas.height - 60),
             velocidade: 0.7,
+            velocidadeY: 0,
+            velocidadeYAlvo: 0,
+            velocidadeXAlvo: 0.7,
+            contadorMovimento: 0,
             direcao: 1,
             frameAtual: 0,
             contadorFrame: 0,
+            contadorHorizontal: 0,
             largura: 100,
             altura: 60
         };
