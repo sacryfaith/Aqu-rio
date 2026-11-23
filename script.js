@@ -9,15 +9,18 @@ const menuAquario = document.getElementById("menuAquario");
 const opcaoPeixes = document.getElementById("opcaoPeixes");
 
 botaoMenu.addEventListener("click", function() {
-    if (menuAquario.style.display === "block") {
+    if (menuAquario.style.display === "flex") {
         menuAquario.style.display = "none";
     } else {
-        menuAquario.style.display = "block";
+        menuAquario.style.display = "flex";
     }
 });
 opcaoPeixes.addEventListener("click", function() {
     menuAquario.style.display = "none";
     galeriaPeixes.style.display = "block";
+});
+fecharGaleria.addEventListener("click", function() {
+    galeriaPeixes.style.display = "none";
 });
 
 //Desenha o fundo do aquário e deixa a imagem nas dimensões corretas, centralizada, sem distorção e cobrindo toda a tela

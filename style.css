@@ -15,76 +15,114 @@ canvas {
     width: 100vw;
     height: 100vh;
 }
+
+
 #controles {
     position: absolute;
     top: 1px;
     left: 5px;
     z-index: 10;
 }
+
+
 #botaoMenu {
     width: 140px;
     height: auto;
     cursor: pointer;
     transition: transform 0.2s ease;
 }
-
 #botaoMenu:hover {
     transform: scale(1.08);
 }
+
 
 #menuAquario {
     display: none;
     position: absolute;
     top: 83px;
     left: -12px;
-    width: 300px;
+    width: 250px;
     height: 419px;
     background-image: url("Imagens/fundoMenu.png");
     background-size: 100% 100%;
     background-repeat: no-repeat;
     z-index: 15;
-
     display: none;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 35px;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
 }
-
 #menuAquario img {
-    width: 30%;
+    width: 45%;
     height: auto;
     object-fit: contain;
     cursor: pointer;
     transition: transform 0.2s ease;
 }
-
 #menuAquario img:hover {
     transform: scale(1.08);
 }
 
+
 #galeriaPeixes {
     display: none;
     position: absolute;
-    top: 50%;
+    top: 45%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 500px;
+    width: 520px;
+    height: 420px;
     padding: 20px;
-    background-color: white;
+    background-image: url("Imagens/fundoGaleria.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
     border-radius: 12px;
     z-index: 20;
     text-align: center;
 }
+#fecharGaleria {
+    position: absolute;
+    top: 45px;
+    right: 42px;
+    width: 50px;
+    height: 50px;
+    border: none;
+    background: none;
+    font-size: 30px;
+    font-weight: bold;
+    cursor: pointer;
+
+    background-image: linear-gradient(135deg, #13d9e3f8, #2c71a2);
+    background-clip: text;
+    -webkit-text-stroke: 1px #142b59;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+#fecharGaleria:hover {
+    transform: scale(1.15);
+}
+
+
 #listaPeixes {
+    justify-items: center;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin-top: 20px;
+    grid-template-columns: repeat(3, 100px);
+    justify-content: center;
+    column-gap: 10px;
+    row-gap: 10px;
+    margin-top: 50px;
 }
 #listaPeixes canvas {
-    width: 100px;
-    height: 70px;
+    width: 90px;
+    height: 60px;
     display: block;
 }
         
