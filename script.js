@@ -2,11 +2,21 @@ const canvas = document.getElementById("aquario");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
-const botaoAdicionar = document.getElementById("adicionarPeixe");
+const botaoMenu = document.getElementById("botaoMenu");
 const galeriaPeixes = document.getElementById("galeriaPeixes");
 const listaPeixes = document.getElementById("listaPeixes");
+const menuAquario = document.getElementById("menuAquario");
+const opcaoPeixes = document.getElementById("opcaoPeixes");
 
-botaoAdicionar.addEventListener("click", function() {
+botaoMenu.addEventListener("click", function() {
+    if (menuAquario.style.display === "block") {
+        menuAquario.style.display = "none";
+    } else {
+        menuAquario.style.display = "block";
+    }
+});
+opcaoPeixes.addEventListener("click", function() {
+    menuAquario.style.display = "none";
     galeriaPeixes.style.display = "block";
 });
 
@@ -54,6 +64,7 @@ const peixe1 = {
     velocidadeYAlvo: 0,
     velocidadeXAlvo: 0.7,
     direcao: 1,
+    contadorDirecao: 0,
     frameAtual: 0,
     contadorFrame: 0,
     contadorHorizontal: 0,
@@ -70,6 +81,7 @@ const peixe2 = {
     velocidadeYAlvo: 0,
     velocidadeXAlvo: 0.7,
     direcao: 1,
+    contadorDirecao: 0,
     frameAtual: 0,
     contadorFrame: 0,
     contadorHorizontal: 0,
@@ -180,6 +192,23 @@ function desenharPeixe(peixe) {
 //Animação do peixe que faz ele andar
 function animar(peixe) {
     // Atualiza a posição do peixe
+    peixe.contadorHorizontal++;
+
+    if (peixe.contadorHorizontal >= 240) {
+        let sentido = Math.sign(peixe.velocidade);
+
+        peixe.velocidadeXAlvo = sentido * (0.4 + Math.random() * 0.8);
+
+        peixe.contadorHorizontal = 0;
+
+        
+    }  
+
+    peixe.contadorDirecao++;
+    if (peixe.contadorDirecao >= 900) {
+        peixe.velocidadeXAlvo *= -1;
+        peixe.contadorDirecao = 0;
+    }    
     peixe.contadorMovimento++;
 
     if (peixe.contadorMovimento >= 180) {
@@ -192,6 +221,11 @@ function animar(peixe) {
         peixe.contadorMovimento = 0;
     }
     peixe.velocidadeY +=(peixe.velocidadeYAlvo - peixe.velocidadeY) * 0.02;
+    if (peixe.velocidade > 0.05) {
+        peixe.direcao = 1;
+    } else if (peixe.velocidade < -0.05) {
+        peixe.direcao = -1;
+    }
     peixe.velocidade += (peixe.velocidadeXAlvo - peixe.velocidade) * 0.02;
     peixe.posX += peixe.velocidade;
     peixe.posY += peixe.velocidadeY;
@@ -205,11 +239,13 @@ function animar(peixe) {
     // Verifica se chegou à borda direita
     if (peixe.posX + peixe.largura >= canvas.width) {
         peixe.velocidade = -Math.abs(peixe.velocidade);
+        peixe.velocidadeXAlvo = -Math.abs(peixe.velocidadeXAlvo);
         peixe.direcao = -1;
     }
     // Verifica se chegou à borda esquerda
     if (peixe.posX <= 0) {
         peixe.velocidade = Math.abs(peixe.velocidade);
+        peixe.velocidadeXAlvo = Math.abs(peixe.velocidadeXAlvo);
         peixe.direcao = 1;
     }
     // Verifica se chegou ao fundo do aquário
@@ -348,6 +384,7 @@ function criarGaleria() {
             velocidadeXAlvo: 0.7,
             contadorMovimento: 0,
             direcao: 1,
+            contadorDirecao: 0,
             frameAtual: 0,
             contadorFrame: 0,
             contadorHorizontal: 0,
