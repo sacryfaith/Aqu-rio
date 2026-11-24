@@ -1,12 +1,13 @@
 const canvas = document.getElementById("aquario");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
-
 const botaoMenu = document.getElementById("botaoMenu");
 const galeriaPeixes = document.getElementById("galeriaPeixes");
 const listaPeixes = document.getElementById("listaPeixes");
 const menuAquario = document.getElementById("menuAquario");
 const opcaoPeixes = document.getElementById("opcaoPeixes");
+const fecharGaleria = document.getElementById("fecharGaleria");
+const botaoAlimento = document.getElementById("opcaoComida");
 
 botaoMenu.addEventListener("click", function() {
     if (menuAquario.style.display === "flex") {
@@ -22,6 +23,10 @@ opcaoPeixes.addEventListener("click", function() {
 fecharGaleria.addEventListener("click", function() {
     galeriaPeixes.style.display = "none";
 });
+botaoAlimento.addEventListener("click", function() {
+    modoAlimentacao = !modoAlimentacao;
+    menuAquario.style.display = "none";
+});
 
 //Desenha o fundo do aquário e deixa a imagem nas dimensões corretas, centralizada, sem distorção e cobrindo toda a tela
 const fundo = new Image();
@@ -29,6 +34,28 @@ const fundo = new Image();
 fundo.src = "Imagens/fundoDoAquario.jpg";
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+const imagemRacao = new Image();
+imagemRacao.src = "Imagens/racao.png";
+
+const graosRacao = [];
+const racoes = [];
+
+for (let i = 1; i <= 3; i++) {
+    const grao = new Image();
+    grao.src = `Imagens/grao${i}.png`;
+    graosRacao.push(grao);
+}
+
+let modoAlimentacao = false;
+let mouseX = 0;
+let mouseY = 0;
+let proximoGrao = 0;
+canvas.addEventListener("mousemove", function(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    mouseX = (event.clientX - rect.left) * (canvas.width / rect.width);
+    mouseY = (event.clientY - rect.top) * (canvas.height / rect.height);
+});
 
 //Objetos de cada peixe, que contém suas coordanas no spritesheet
 
@@ -103,6 +130,23 @@ canvas.addEventListener("click", function(event) {
 
     const mouseY = (event.clientY - retangulo.top) *
                    (canvas.height / retangulo.height);
+
+    if (modoAlimentacao) {
+        racoes.push({
+            x: mouseX,
+            y: mouseY,
+            velocidade: 1,
+            quadro: proximoGrao
+        });
+
+        proximoGrao++;
+
+        if (proximoGrao >= graosRacao.length) {
+            proximoGrao = 0;
+        }
+
+        return;
+    }
 
     for (let i = 0; i < peixes.length; i++) {
     let peixe = peixes[i];
@@ -284,8 +328,45 @@ function atualizarAquario() {
         desenharPeixe(peixe);
     }
 
+    if (modoAlimentacao && imagemRacao.complete && imagemRacao.naturalWidth > 0) {
+        const largura = 40;
+        const altura = imagemRacao.height * (largura / imagemRacao.width);
+
+        ctx.save();
+
+        ctx.translate(mouseX, mouseY);
+        ctx.rotate(-37 * Math.PI / 180);
+
+        ctx.drawImage(
+            imagemRacao,
+            -largura / 2,
+            -altura / 2,
+            largura,
+            altura
+        );
+
+    ctx.restore();
+    }
+
+        for (let racao of racoes) {
+        racao.y += racao.velocidade;
+
+        const imagem = graosRacao[racao.quadro];
+
+        if (imagem.complete && imagem.naturalWidth > 0) {
+            ctx.drawImage(
+                imagem,
+                racao.x,
+                racao.y,
+                12,
+                12
+            );
+        }
+    }
+
     requestAnimationFrame(atualizarAquario);
-}
+    }
+
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
