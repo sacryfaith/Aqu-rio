@@ -122,7 +122,7 @@ const peixe2 = {
 const peixes = [peixe1, peixe2];
 
 canvas.addEventListener("click", function(event) {
-
+    
     const retangulo = canvas.getBoundingClientRect();
 
     const mouseX = (event.clientX - retangulo.left) *
@@ -138,6 +138,7 @@ canvas.addEventListener("click", function(event) {
             velocidade: 1,
             quadro: proximoGrao
         });
+        console.log("Rações adicionadas:", racoes.length);
 
         proximoGrao++;
 
@@ -214,6 +215,7 @@ function desenharPeixe(peixe) {
     if (peixe.direcao === -1) {
         angulo = -angulo;
     }
+    
 
     ctx.rotate(angulo);
 
@@ -237,8 +239,40 @@ function desenharPeixe(peixe) {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Animação do peixe que faz ele andar
-function animar(peixe) {
+function animar(peixe, racoes) {
     // Atualiza a posição do peixe
+    let racaoAlvo = peixe.racaoAlvo;
+
+    if (!racoes.includes(racaoAlvo) || racaoAlvo.peixeAlvo !== peixe) {
+        peixe.racaoAlvo = null;
+        racaoAlvo = null;
+
+        let menorDistancia = Infinity;
+
+        for (let racao of racoes) {
+
+            if (racao.peixeAlvo && peixes.includes(racao.peixeAlvo)) {
+                continue;
+            }
+
+            const dx = racao.x - (peixe.posX + peixe.largura / 2);
+            const dy = racao.y - (peixe.posY + peixe.altura / 2);
+
+            const distancia = Math.sqrt(dx * dx + dy * dy);
+
+            if (distancia < menorDistancia) {
+                menorDistancia = distancia;
+                racaoAlvo = racao;
+            }
+        }
+
+        if (racaoAlvo) {
+            racaoAlvo.peixeAlvo = peixe;
+            peixe.racaoAlvo = racaoAlvo;
+        }
+    }
+
+    if (!racaoAlvo) {
     peixe.contadorHorizontal++;
 
     if (peixe.contadorHorizontal >= 240) {
@@ -267,13 +301,49 @@ function animar(peixe) {
 
         peixe.contadorMovimento = 0;
     }
-    peixe.velocidadeY +=(peixe.velocidadeYAlvo - peixe.velocidadeY) * 0.02;
-    if (peixe.velocidade > 0.05) {
-        peixe.direcao = 1;
-    } else if (peixe.velocidade < -0.05) {
-        peixe.direcao = -1;
+}
+    if (racaoAlvo) {
+        const dx = racaoAlvo.x - (peixe.posX + peixe.largura / 2);
+        const dy = racaoAlvo.y - (peixe.posY + peixe.altura / 2);
+
+        const distancia = Math.sqrt(dx * dx + dy * dy);
+
+        if (distancia < 25) {
+            const indice = racoes.indexOf(racaoAlvo);
+
+            if (indice !== -1) {
+                racoes.splice(indice, 1);
+            }
+
+        racaoAlvo.peixeAlvo = null;
+        peixe.racaoAlvo = null;
+        racaoAlvo = null;
+        peixe.velocidadeXAlvo = peixe.direcao * 0.7;
+        peixe.velocidadeYAlvo = 0;
+        }else {
+            const velocidadePerseguicao = Math.min(1.2, distancia * 0.05);
+
+            peixe.velocidadeXAlvo = (dx / distancia) * velocidadePerseguicao;
+            peixe.velocidadeYAlvo = (dy / distancia) * velocidadePerseguicao;
+        }
+    }   
+    const fatorMovimento = racaoAlvo ? 0.08 : 0.02;
+    peixe.velocidadeY += (peixe.velocidadeYAlvo - peixe.velocidadeY) * fatorMovimento;
+
+    if (racaoAlvo) {
+    const dx = racaoAlvo.x - (peixe.posX + peixe.largura / 2);
+
+    if (Math.abs(dx) > 5) {
+        peixe.direcao = dx > 0 ? 1 : -1;
     }
-    peixe.velocidade += (peixe.velocidadeXAlvo - peixe.velocidade) * 0.02;
+    } else {
+        if (peixe.velocidade > 0.05) {
+            peixe.direcao = 1;
+        } else if (peixe.velocidade < -0.05) {
+            peixe.direcao = -1;
+        }
+    }
+    peixe.velocidade += (peixe.velocidadeXAlvo - peixe.velocidade) * fatorMovimento;
     peixe.posX += peixe.velocidade;
     peixe.posY += peixe.velocidadeY;
     //contar quantas atualizações da animação aconteceram.
@@ -324,7 +394,7 @@ function atualizarAquario() {
 
     // Atualiza e desenha cada peixe
     for (let peixe of peixes) {
-        animar(peixe);
+        animar(peixe, racoes);
         desenharPeixe(peixe);
     }
 
@@ -348,8 +418,14 @@ function atualizarAquario() {
     ctx.restore();
     }
 
-        for (let racao of racoes) {
-        racao.y += racao.velocidade;
+    for (let racao of racoes) {
+        if (racao.y < canvas.height - 50) {
+            racao.y += racao.velocidade;
+
+            if (racao.y > canvas.height - 50) {
+                racao.y = canvas.height - 50;
+            }
+        }
 
         const imagem = graosRacao[racao.quadro];
 
@@ -365,7 +441,7 @@ function atualizarAquario() {
     }
 
     requestAnimationFrame(atualizarAquario);
-    }
+}
 
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
