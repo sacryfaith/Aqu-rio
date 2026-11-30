@@ -8,6 +8,8 @@ const menuAquario = document.getElementById("menuAquario");
 const opcaoPeixes = document.getElementById("opcaoPeixes");
 const fecharGaleria = document.getElementById("fecharGaleria");
 const botaoAlimento = document.getElementById("opcaoComida");
+const imagemLixeira = new Image();
+imagemLixeira.src = "Imagens/lixeira.png";
 
 botaoMenu.addEventListener("click", function() {
     if (menuAquario.style.display === "flex") {
@@ -46,15 +48,79 @@ for (let i = 1; i <= 3; i++) {
     graosRacao.push(grao);
 }
 
+let peixeArrastado = null;
+let deslocamentoX = 0;
+let deslocamentoY = 0;
 let modoAlimentacao = false;
 let mouseX = 0;
 let mouseY = 0;
 let proximoGrao = 0;
+
+
 canvas.addEventListener("mousemove", function(event) {
     const rect = canvas.getBoundingClientRect();
 
     mouseX = (event.clientX - rect.left) * (canvas.width / rect.width);
     mouseY = (event.clientY - rect.top) * (canvas.height / rect.height);
+
+    if (peixeArrastado) {
+        peixeArrastado.posX = mouseX - deslocamentoX;
+        peixeArrastado.posY = mouseY - deslocamentoY;
+    }
+});
+
+canvas.addEventListener("mousedown", function(event) {
+    if (modoAlimentacao) return;
+
+    const retangulo = canvas.getBoundingClientRect();
+
+    const mouseX = (event.clientX - retangulo.left) *
+                   (canvas.width / retangulo.width);
+
+    const mouseY = (event.clientY - retangulo.top) *
+                   (canvas.height / retangulo.height);
+
+    for (let peixe of peixes) {
+        if (
+            mouseX >= peixe.posX &&
+            mouseX <= peixe.posX + peixe.largura &&
+            mouseY >= peixe.posY &&
+            mouseY <= peixe.posY + peixe.altura
+        ) {
+            peixeArrastado = peixe;
+            deslocamentoX = mouseX - peixe.posX;
+            deslocamentoY = mouseY - peixe.posY;
+            break;
+        }
+    }
+});
+
+canvas.addEventListener("mouseup", function() {
+    if (!peixeArrastado) return;
+
+    const larguraLixeira = 45;
+    const alturaLixeira = imagemLixeira.height * (larguraLixeira / imagemLixeira.width);
+
+    const lixeiraX = 10;
+    const lixeiraY = canvas.height - alturaLixeira - 12;
+
+    const centroPeixeX = peixeArrastado.posX + peixeArrastado.largura / 2;
+    const centroPeixeY = peixeArrastado.posY + peixeArrastado.altura / 2;
+
+    if (
+        centroPeixeX >= lixeiraX &&
+        centroPeixeX <= lixeiraX + larguraLixeira &&
+        centroPeixeY >= lixeiraY &&
+        centroPeixeY <= lixeiraY + alturaLixeira
+    ) {
+        const indice = peixes.indexOf(peixeArrastado);
+
+        if (indice !== -1) {
+            peixes.splice(indice, 1);
+        }
+    }
+
+    peixeArrastado = null;
 });
 
 //Objetos de cada peixe, que contém suas coordanas no spritesheet
@@ -119,6 +185,22 @@ const peixe2 = {
     altura: 60
 };
 
+const imagensSujeira = [];
+
+const nomesSujeira = [
+    "algasVerdes",
+    "algasCastanhas",
+    "excremento",
+    "mulm",
+    "areiaEsujeira"
+];
+
+for (let nome of nomesSujeira) {
+    const imagem = new Image();
+    imagem.src = `Imagens/${nome}.png`;
+    imagensSujeira.push(imagem);
+}
+
 const peixes = [peixe1, peixe2];
 
 canvas.addEventListener("click", function(event) {
@@ -130,6 +212,23 @@ canvas.addEventListener("click", function(event) {
 
     const mouseY = (event.clientY - retangulo.top) *
                    (canvas.height / retangulo.height);
+    
+    const larguraLixeira = 45;
+    const alturaLixeira = imagemLixeira.height * (larguraLixeira / imagemLixeira.width);
+
+    const lixeiraX = 10;
+    const lixeiraY = canvas.height - alturaLixeira - 12;
+
+    if (
+        modoAlimentacao &&
+        mouseX >= lixeiraX &&
+        mouseX <= lixeiraX + larguraLixeira &&
+        mouseY >= lixeiraY &&
+        mouseY <= lixeiraY + alturaLixeira
+    ) {
+        modoAlimentacao = false;
+        return;
+    }
 
     if (modoAlimentacao) {
         racoes.push({
@@ -147,21 +246,6 @@ canvas.addEventListener("click", function(event) {
         }
 
         return;
-    }
-
-    for (let i = 0; i < peixes.length; i++) {
-    let peixe = peixes[i];
-
-    if (
-        mouseX >= peixe.posX &&
-        mouseX <= peixe.posX + peixe.largura &&
-        mouseY >= peixe.posY &&
-        mouseY <= peixe.posY + peixe.altura
-    ) {
-        console.log("Peixe removido:", peixe.especie.nome);
-        peixes.splice(i, 1);
-        break;
-    }
     }
 
     console.log("Clique em:", mouseX, mouseY);
@@ -390,6 +474,19 @@ function atualizarAquario() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     ctx.drawImage(fundo, 0, 0, canvas.width, canvas.height);
+
+    if (imagemLixeira.complete && imagemLixeira.naturalWidth > 0) {
+        const largura = 45;
+        const altura = imagemLixeira.height * (largura / imagemLixeira.width);
+
+        ctx.drawImage(
+            imagemLixeira,
+            10,
+            canvas.height - altura - 12,
+            largura,
+            altura
+        );
+    }
 
 
     // Atualiza e desenha cada peixe
