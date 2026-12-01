@@ -10,6 +10,8 @@ const fecharGaleria = document.getElementById("fecharGaleria");
 const botaoAlimento = document.getElementById("opcaoComida");
 const imagemLixeira = new Image();
 imagemLixeira.src = "Imagens/lixeira.png";
+const imagemDecoracoes = new Image();
+imagemDecoracoes.src = "Imagens/decoracoes.png";
 
 botaoMenu.addEventListener("click", function() {
     if (menuAquario.style.display === "flex") {
@@ -41,6 +43,7 @@ imagemRacao.src = "Imagens/racao.png";
 
 const graosRacao = [];
 const racoes = [];
+const decoracoes = [];
 
 for (let i = 1; i <= 3; i++) {
     const grao = new Image();
@@ -150,6 +153,17 @@ const peixeGuppy = {nome: "Guppy", sx: 0, sy: 839, width: 256, height: 147, cont
 const peixeBeta = {nome: "Peixe beta", sx: 768, sy: 822, width: 256, height: 172, contadorMovimento: 0};
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Objetos de cada decoração
+
+const catalogoDecoracoes = [
+    {
+        nome: "Caverna grande",
+        sx: 16,
+        sy: 357,
+        sw: 305,
+        sh: 184
+    }
+];
 
 const peixe1 = {
     especie: peixePalhaco,
@@ -203,6 +217,9 @@ for (let nome of nomesSujeira) {
 
 const peixes = [peixe1, peixe2];
 
+const sujeiras = [];
+const intervalosSujeira = [5, 10, 15, 20];
+
 canvas.addEventListener("click", function(event) {
     
     const retangulo = canvas.getBoundingClientRect();
@@ -228,6 +245,20 @@ canvas.addEventListener("click", function(event) {
     ) {
         modoAlimentacao = false;
         return;
+    }
+
+    for (let i = sujeiras.length - 1; i >= 0; i--) {
+        let sujeira = sujeiras[i];
+
+        if (
+            mouseX >= sujeira.x &&
+            mouseX <= sujeira.x + sujeira.largura &&
+            mouseY >= sujeira.y &&
+            mouseY <= sujeira.y + sujeira.altura
+        ) {
+            sujeiras.splice(i, 1);
+            return;
+        }
     }
 
     if (modoAlimentacao) {
@@ -468,12 +499,100 @@ function animar(peixe, racoes) {
     }
     
 }
+
+function sortearIntervaloSujeira() {
+    const indice = Math.floor(Math.random() * intervalosSujeira.length);
+
+    return intervalosSujeira[indice] * 60 * 1000;
+}
+
+function agendarProximaSujeira() {
+    const intervalo = sortearIntervaloSujeira();
+
+    setTimeout(function() {
+        if (Math.random() < 0.5 && peixes.length > 0) {
+            criarExcremento();
+        } else {
+            criarSujeira();
+        }
+        agendarProximaSujeira();
+    }, intervalo);
+}
+
+function criarSujeira() {
+    const tiposSujeira = [0, 1, 3, 4];
+
+    const indice = tiposSujeira[
+        Math.floor(Math.random() * tiposSujeira.length)
+    ];
+
+    const imagem = imagensSujeira[indice];
+
+    const largura = 35 + Math.random() * 25;
+    const altura = imagem.height * (largura / imagem.width);
+
+    const x = 80 + Math.random() * (canvas.width - largura - 100);
+    const y = canvas.height - 47 - altura;
+
+    sujeiras.push({
+        imagem: imagem,
+        x: x,
+        y: y,
+        largura: largura,
+        altura: altura
+    });
+}
+
+function criarExcremento() {
+    if (peixes.length === 0) return;
+
+    const indicePeixe = Math.floor(Math.random() * peixes.length);
+    const peixe = peixes[indicePeixe];
+
+    const imagem = imagensSujeira[2];
+
+    const largura = 22;
+    const altura = imagem.height * (largura / imagem.width);
+
+    sujeiras.push({
+        imagem: imagem,
+        x: peixe.posX + peixe.largura / 2,
+        y: peixe.posY + peixe.altura / 2,
+        largura: largura,
+        altura: altura,
+        velocidade: 0.5,
+        caindo: true
+    });
+}
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Função que atualiza o aquário, desenhando o fundo e chamando a função de animação do peixe
 function atualizarAquario() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     ctx.drawImage(fundo, 0, 0, canvas.width, canvas.height);
+
+    for (let sujeira of sujeiras) {
+        if (sujeira.caindo) {
+            const limiteFundo = canvas.height - 47 - sujeira.altura;
+
+            sujeira.y += sujeira.velocidade;
+
+            if (sujeira.y >= limiteFundo) {
+                sujeira.y = limiteFundo;
+                sujeira.caindo = false;
+            }
+        }
+        if (sujeira.imagem.complete && sujeira.imagem.naturalWidth > 0) {
+            ctx.drawImage(
+                sujeira.imagem,
+                sujeira.x,
+                sujeira.y,
+                sujeira.largura,
+                sujeira.altura
+            );
+        }
+    }
 
     if (imagemLixeira.complete && imagemLixeira.naturalWidth > 0) {
         const largura = 45;
@@ -487,6 +606,23 @@ function atualizarAquario() {
             altura
         );
     }
+
+    const caverna = catalogoDecoracoes[0];
+
+    const largura = 200;
+    const altura = caverna.sh * (largura / caverna.sw);
+
+    ctx.drawImage(
+        imagemDecoracoes,
+        caverna.sx,
+        caverna.sy,
+        caverna.sw,
+        caverna.sh,
+        350,
+        canvas.height - 47 - altura,
+        largura,
+        altura
+    );
 
 
     // Atualiza e desenha cada peixe
@@ -549,6 +685,7 @@ let peixesCarregados = false;
 function iniciarAquario() {
     if (fundoCarregado && peixesCarregados) {
         criarGaleria();
+        agendarProximaSujeira();
         atualizarAquario();
     }
 }
