@@ -13,6 +13,7 @@ imagemLixeira.src = "Imagens/lixeira.png";
 const imagemDecoracoes = new Image();
 imagemDecoracoes.src = "Imagens/decoracoes.png";
 
+
 botaoMenu.addEventListener("click", function() {
     if (menuAquario.style.display === "flex") {
         menuAquario.style.display = "none";
@@ -158,12 +159,221 @@ const peixeBeta = {nome: "Peixe beta", sx: 768, sy: 822, width: 256, height: 172
 const catalogoDecoracoes = [
     {
         nome: "Caverna grande",
-        sx: 16,
-        sy: 357,
-        sw: 305,
-        sh: 184
-    }
+        sx: 16, sy: 357, sw: 305, sh: 184
+    },
+    {
+    nome: "Alga verde 1",
+    sx: 21, sy: 14, sw: 174, sh: 192
+},
+{
+    nome: "Alga verde 2",
+    sx: 225, sy: 31, sw: 158, sh: 175
+},
+{
+    nome: "Planta verde fina",
+    sx: 434, sy: 16, sw: 128, sh: 190
+},
+{
+    nome: "Planta de folhas duplas",
+    sx: 610, sy: 18, sw: 120, sh: 190
+},
+{
+    nome: "Alga verde larga",
+    sx: 762, sy: 24, sw: 131, sh: 184
+},
+{
+    nome: "Coral azul",
+    sx: 934, sy: 48, sw: 136, sh: 160
+},
+{
+    nome: "Coral roxo ramificado",
+    sx: 1101, sy: 18, sw: 112, sh: 190
+},
+{
+    nome: "Planta roxa pontuda",
+    sx: 1243, sy: 26, sw: 112, sh: 179
+},
+{
+    nome: "Coral rosa",
+    sx: 1381, sy: 29, sw: 134, sh: 175
+},
+{
+    nome: "Coral laranja 1",
+    sx: 21, sy: 223, sw: 163, sh: 127
+},
+{
+    nome: "Coral de tubos rosa",
+    sx: 222, sy: 223, sw: 149, sh: 124
+},
+{
+    nome: "Coral roxo",
+    sx: 401, sy: 225, sw: 140, sh: 125
+},
+{
+    nome: "Coral de tubos azul",
+    sx: 571, sy: 224, sw: 121, sh: 123
+},
+{
+    nome: "Coral laranja 2",
+    sx: 720, sy: 223, sw: 117, sh: 127
+},
+{
+    nome: "Coral rosa arredondado",
+    sx: 866, sy: 229, sw: 125, sh: 123
+},
+{
+    nome: "Vegetação verde arredondada",
+    sx: 1013, sy: 246, sw: 138, sh: 104
+},
+{
+    nome: "Pedras empilhadas",
+    sx: 1176, sy: 231, sw: 174, sh: 119
+},
+{
+    nome: "Flor roxa",
+    sx: 1376, sy: 232, sw: 132, sh: 123
+},
+{
+    nome: "Conjunto de rochas",
+    sx: 332, sy: 379, sw: 181, sh: 162
+},
+{
+    nome: "Rocha vertical",
+    sx: 515, sy: 367, sw: 123, sh: 184
+},
+{
+    nome: "Arco de pedras",
+    sx: 647, sy: 381, sw: 203, sh: 172
+},
+{
+    nome: "Crânio",
+    sx: 859, sy: 395, sw: 121, sh: 138
+},
+{
+    nome: "Coluna",
+    sx: 991, sy: 367, sw: 102, sh: 182
+},
+{
+    nome: "Ruína com portal",
+    sx: 1111, sy: 367, sw: 199, sh: 182
+},
+{
+    nome: "Parede de pedras",
+    sx: 1327, sy: 383, sw: 192, sh: 166
+},
+{
+    nome: "Navio naufragado",
+    sx: 19, sy: 550, sw: 439, sh: 207
+},
+{
+    nome: "Baú",
+    sx: 479, sy: 602, sw: 161, sh: 136
+},
+{
+    nome: "Tronco oco",
+    sx: 663, sy: 590, sw: 170, sh: 150
+},
+{
+    nome: "Vaso decorativo",
+    sx: 853, sy: 579, sw: 127, sh: 161
+},
+{
+    nome: "Barril",
+    sx: 1013, sy: 592, sw: 128, sh: 147
+},
+{
+    nome: "Roda de navio",
+    sx: 1182, sy: 579, sw: 156, sh: 162
+},
+{
+    nome: "Âncora",
+    sx: 1349, sy: 571, sw: 164, sh: 171
+},
+{
+    nome: "Farol",
+    sx: 18, sy: 762, sw: 155, sh: 233
+},
+{
+    nome: "Coral de tubos roxo",
+    sx: 201, sy: 770, sw: 129, sh: 87
+},
+{
+    nome: "Estrela-do-mar",
+    sx: 365, sy: 784, sw: 86, sh: 71
+},
+{
+    nome: "Disco de areia",
+    sx: 481, sy: 787, sw: 78, sh: 65
+},
+{
+    nome: "Concha espiral",
+    sx: 584, sy: 780, sw: 84, sh: 68
+},
+{
+    nome: "Concha grande",
+    sx: 677, sy: 784, sw: 111, sh: 71
+},
+{
+    nome: "Coral rosa pequeno",
+    sx: 820, sy: 785, sw: 95, sh: 84
+},
+{
+    nome: "Pedras com vegetação",
+    sx: 912, sy: 802, sw: 144, sh: 68
+},
+{
+    nome: "Pedrinhas",
+    sx: 1063, sy: 802, sw: 50, sh: 58
+},
+{
+    nome: "Coral de tubos laranja",
+    sx: 1119, sy: 770, sw: 106, sh: 90
+},
+{
+    nome: "Rocha comprida",
+    sx: 1252, sy: 776, sw: 264, sh: 95
+},
+{
+    nome: "Planta verde larga",
+    sx: 180, sy: 880, sw: 162, sh: 121
+},
+{
+    nome: "Planta verde pequena",
+    sx: 365, sy: 881, sw: 101, sh: 120
+},
+{
+    nome: "Coral roxo inferior",
+    sx: 496, sy: 882, sw: 135, sh: 113
+},
+{
+    nome: "Planta verde em leque",
+    sx: 660, sy: 889, sw: 127, sh: 115
+},
+{
+    nome: "Pedras azuis",
+    sx: 806, sy: 903, sw: 119, sh: 95
+},
+{
+    nome: "Coral roxo minúsculo",
+    sx: 945, sy: 908, sw: 56, sh: 86
+},
+{
+    nome: "Planta verde vertical",
+    sx: 1023, sy: 882, sw: 77, sh: 111
+},
+{
+    nome: "Rochas com vegetação",
+    sx: 1113, sy: 881, sw: 199, sh: 114
+},
+{
+    nome: "Conjunto de pedras cinzas",
+    sx: 1331, sy: 894, sw: 187, sh: 107
+}
 ];
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 const peixe1 = {
     especie: peixePalhaco,
@@ -607,22 +817,6 @@ function atualizarAquario() {
         );
     }
 
-    const caverna = catalogoDecoracoes[0];
-
-    const largura = 200;
-    const altura = caverna.sh * (largura / caverna.sw);
-
-    ctx.drawImage(
-        imagemDecoracoes,
-        caverna.sx,
-        caverna.sy,
-        caverna.sw,
-        caverna.sh,
-        350,
-        canvas.height - 47 - altura,
-        largura,
-        altura
-    );
 
 
     // Atualiza e desenha cada peixe
