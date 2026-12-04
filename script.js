@@ -8,10 +8,15 @@ const menuAquario = document.getElementById("menuAquario");
 const opcaoPeixes = document.getElementById("opcaoPeixes");
 const fecharGaleria = document.getElementById("fecharGaleria");
 const botaoAlimento = document.getElementById("opcaoComida");
+const galeriaDecoracoes = document.getElementById("galeriaDecoracoes");
+const listaDecoracoes = document.getElementById("listaDecoracoes");
+const opcaoDecoracoes = document.getElementById("opcaoDecoracoes");
+const fecharGaleriaDecoracoes = document.getElementById("fecharGaleriaDecoracoes");
 const imagemLixeira = new Image();
 imagemLixeira.src = "Imagens/lixeira.png";
 const imagemDecoracoes = new Image();
 imagemDecoracoes.src = "Imagens/decoracoes.png";
+let galeriaDecoracoesCriada = false;
 
 
 botaoMenu.addEventListener("click", function() {
@@ -28,9 +33,30 @@ opcaoPeixes.addEventListener("click", function() {
 fecharGaleria.addEventListener("click", function() {
     galeriaPeixes.style.display = "none";
 });
+opcaoDecoracoes.addEventListener("click", function() {
+    menuAquario.style.display = "none";
+    galeriaDecoracoes.style.display = "block";
+
+    if (!galeriaDecoracoesCriada) {
+        criarGaleriaDecoracoes();
+    }
+});
+fecharGaleriaDecoracoes.addEventListener("click", function() {
+    galeriaDecoracoes.style.display = "none";
+});
 botaoAlimento.addEventListener("click", function() {
     modoAlimentacao = !modoAlimentacao;
     menuAquario.style.display = "none";
+});
+canvas.addEventListener("mousemove", function(event) {
+    const retangulo = canvas.getBoundingClientRect();
+
+    mouseX = (event.clientX - retangulo.left) * (canvas.width / retangulo.width);
+    mouseY = (event.clientY - retangulo.top) * (canvas.height / retangulo.height);
+});
+canvas.addEventListener("mouseup", function() {
+    redimensionandoDecoracao = false;
+    arrastandoDecoracao = false;
 });
 
 //Desenha o fundo do aquário e deixa a imagem nas dimensões corretas, centralizada, sem distorção e cobrindo toda a tela
@@ -59,6 +85,16 @@ let modoAlimentacao = false;
 let mouseX = 0;
 let mouseY = 0;
 let proximoGrao = 0;
+let decoracoesColocadas = [];
+let decoracaoSelecionada = null;
+let modoDecoracao = false;
+let redimensionandoDecoracao = false;
+let inicioRedimensionamento = null;
+let ignorarCliqueAposRedimensionar = false;
+let decoracaoEmEdicao = null;
+let arrastandoDecoracao = false;
+let decoracaoArrastada = null;
+
 
 
 canvas.addEventListener("mousemove", function(event) {
@@ -67,6 +103,26 @@ canvas.addEventListener("mousemove", function(event) {
     mouseX = (event.clientX - rect.left) * (canvas.width / rect.width);
     mouseY = (event.clientY - rect.top) * (canvas.height / rect.height);
 
+    if (redimensionandoDecoracao && decoracaoEmEdicao) {
+        const decoracao = decoracaoEmEdicao;
+
+        const xInicial = decoracao.posX - decoracao.largura / 2;
+        const yInicial = decoracao.posY - decoracao.altura / 2;
+
+        const novaLargura = Math.max(20, mouseX - xInicial);
+
+        decoracao.largura = novaLargura;
+        decoracao.altura = novaLargura * (decoracao.sh / decoracao.sw);
+
+        decoracao.posX = xInicial + decoracao.largura / 2;
+        decoracao.posY = yInicial + decoracao.altura / 2;
+    }
+
+    if (arrastandoDecoracao && decoracaoEmEdicao) {
+        decoracaoEmEdicao.posX = mouseX - deslocamentoX;
+        decoracaoEmEdicao.posY = mouseY - deslocamentoY;
+    }
+
     if (peixeArrastado) {
         peixeArrastado.posX = mouseX - deslocamentoX;
         peixeArrastado.posY = mouseY - deslocamentoY;
@@ -74,7 +130,7 @@ canvas.addEventListener("mousemove", function(event) {
 });
 
 canvas.addEventListener("mousedown", function(event) {
-    if (modoAlimentacao) return;
+    if (modoAlimentacao || modoDecoracao) return;
 
     const retangulo = canvas.getBoundingClientRect();
 
@@ -84,6 +140,51 @@ canvas.addEventListener("mousedown", function(event) {
     const mouseY = (event.clientY - retangulo.top) *
                    (canvas.height / retangulo.height);
 
+    // Verifica se clicou na alça da decoração
+    if (decoracaoEmEdicao) {
+        const decoracao = decoracaoEmEdicao;
+
+        const x = decoracao.posX + decoracao.largura / 2;
+        const y = decoracao.posY + decoracao.altura / 2;
+
+        const tamanhoAlca = 14;
+
+        if (
+            mouseX >= x - tamanhoAlca &&
+            mouseX <= x + tamanhoAlca &&
+            mouseY >= y - tamanhoAlca &&
+            mouseY <= y + tamanhoAlca
+        ) {
+            redimensionandoDecoracao = true;
+            return;
+        }
+    }
+
+    if (decoracaoEmEdicao) {
+        const decoracao = decoracaoEmEdicao;
+
+        const x = decoracao.posX - decoracao.largura / 2;
+        const y = decoracao.posY - decoracao.altura / 2;
+
+        if (
+            mouseX >= x &&
+            mouseX <= x + decoracao.largura &&
+            mouseY >= y &&
+            mouseY <= y + decoracao.altura
+        ) {
+            arrastandoDecoracao = true;
+            decoracaoArrastada = decoracao;
+
+            deslocamentoX = mouseX - decoracao.posX;
+            deslocamentoY = mouseY - decoracao.posY;
+
+            return;
+        }
+    }
+
+    
+
+    // Verifica se clicou em algum peixe
     for (let peixe of peixes) {
         if (
             mouseX >= peixe.posX &&
@@ -99,14 +200,71 @@ canvas.addEventListener("mousedown", function(event) {
     }
 });
 
-canvas.addEventListener("mouseup", function() {
-    if (!peixeArrastado) return;
+canvas.addEventListener("dblclick", function(event) {
+    if (modoAlimentacao || modoDecoracao) return;
 
+    const retangulo = canvas.getBoundingClientRect();
+
+    const mouseX = (event.clientX - retangulo.left) *
+                   (canvas.width / retangulo.width);
+
+    const mouseY = (event.clientY - retangulo.top) *
+                   (canvas.height / retangulo.height);
+
+    // Procura uma decoração na posição do clique
+    for (let i = decoracoesColocadas.length - 1; i >= 0; i--) {
+        const decoracao = decoracoesColocadas[i];
+
+        const x = decoracao.posX - decoracao.largura / 2;
+        const y = decoracao.posY - decoracao.altura / 2;
+
+        if (
+            mouseX >= x &&
+            mouseX <= x + decoracao.largura &&
+            mouseY >= y &&
+            mouseY <= y + decoracao.altura
+        ) {
+            decoracaoEmEdicao = decoracao;
+            return;
+        }
+    }
+
+    decoracaoEmEdicao = null;
+});
+
+canvas.addEventListener("mouseup", function() {
     const larguraLixeira = 45;
     const alturaLixeira = imagemLixeira.height * (larguraLixeira / imagemLixeira.width);
 
     const lixeiraX = 10;
     const lixeiraY = canvas.height - alturaLixeira - 12;
+
+    // Verifica se uma decoração está sendo arrastada
+    if (decoracaoArrastada) {
+        const centroX = decoracaoArrastada.posX;
+        const centroY = decoracaoArrastada.posY;
+
+        if (
+            centroX >= lixeiraX &&
+            centroX <= lixeiraX + larguraLixeira &&
+            centroY >= lixeiraY &&
+            centroY <= lixeiraY + alturaLixeira
+        ) {
+            const indice = decoracoesColocadas.indexOf(decoracaoArrastada);
+
+            if (indice !== -1) {
+                decoracoesColocadas.splice(indice, 1);
+            }
+
+            decoracaoEmEdicao = null;
+        }
+
+        decoracaoArrastada = null;
+        arrastandoDecoracao = false;
+        return;
+    }
+
+    if (!peixeArrastado) return;
 
     const centroPeixeX = peixeArrastado.posX + peixeArrastado.largura / 2;
     const centroPeixeY = peixeArrastado.posY + peixeArrastado.altura / 2;
@@ -126,7 +284,6 @@ canvas.addEventListener("mouseup", function() {
 
     peixeArrastado = null;
 });
-
 //Objetos de cada peixe, que contém suas coordanas no spritesheet
 
 const peixePalhaco = {nome: "Peixe-palhaço", sx: 0, sy: 24, width: 256, height: 150, contadorMovimento: 0};
@@ -225,12 +382,9 @@ const catalogoDecoracoes = [
     nome: "Vegetação verde arredondada",
     sx: 1013, sy: 246, sw: 138, sh: 104
 },
+{ nome: "Pedras empilhadas", sx: 1176, sy: 231, sw: 174, sh: 119 },
 {
-    nome: "Pedras empilhadas",
-    sx: 1176, sy: 231, sw: 174, sh: 119
-},
-{
-    nome: "Flor roxa",
+    nome: "Concha",
     sx: 1376, sy: 232, sw: 132, sh: 123
 },
 {
@@ -320,14 +474,6 @@ const catalogoDecoracoes = [
 {
     nome: "Pedras com vegetação",
     sx: 912, sy: 802, sw: 144, sh: 68
-},
-{
-    nome: "Pedrinhas",
-    sx: 1063, sy: 802, sw: 50, sh: 58
-},
-{
-    nome: "Coral de tubos laranja",
-    sx: 1119, sy: 770, sw: 106, sh: 90
 },
 {
     nome: "Rocha comprida",
@@ -439,6 +585,40 @@ canvas.addEventListener("click", function(event) {
 
     const mouseY = (event.clientY - retangulo.top) *
                    (canvas.height / retangulo.height);
+    
+    if (decoracaoEmEdicao && !modoDecoracao) {
+        const decoracao = decoracaoEmEdicao;
+
+        const x = decoracao.posX - decoracao.largura / 2;
+        const y = decoracao.posY - decoracao.altura / 2;
+
+        const clicouDentro =
+        mouseX >= x &&
+        mouseX <= x + decoracao.largura &&
+        mouseY >= y &&
+        mouseY <= y + decoracao.altura;
+
+        if (!clicouDentro) {
+            decoracaoEmEdicao = null;
+        }
+    }
+    
+    if (modoDecoracao && decoracaoSelecionada) {
+        const novaDecoracao = {
+            ...decoracaoSelecionada,
+            posX: mouseX,
+            posY: mouseY
+        };
+
+        decoracoesColocadas.push(novaDecoracao);
+
+        decoracaoEmEdicao = novaDecoracao;
+
+        modoDecoracao = false;
+        decoracaoSelecionada = null;
+
+        return;
+    }
     
     const larguraLixeira = 45;
     const alturaLixeira = imagemLixeira.height * (larguraLixeira / imagemLixeira.width);
@@ -778,9 +958,26 @@ function criarExcremento() {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Função que atualiza o aquário, desenhando o fundo e chamando a função de animação do peixe
 function atualizarAquario() {
+    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingQuality = "low";
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     ctx.drawImage(fundo, 0, 0, canvas.width, canvas.height);
+
+    ctx.imageSmoothingEnabled = false;
+    for (let decoracao of decoracoesColocadas) {
+        ctx.drawImage(
+            imagemDecoracoes,
+            decoracao.sx,
+            decoracao.sy,
+            decoracao.sw,
+            decoracao.sh,
+            decoracao.posX - decoracao.largura / 2,
+            decoracao.posY - decoracao.altura / 2,
+            decoracao.largura,
+            decoracao.altura
+        );
+    }
 
     for (let sujeira of sujeiras) {
         if (sujeira.caindo) {
@@ -823,6 +1020,86 @@ function atualizarAquario() {
     for (let peixe of peixes) {
         animar(peixe, racoes);
         desenharPeixe(peixe);
+    }
+
+
+    if (
+    (modoDecoracao && decoracaoSelecionada || decoracaoEmEdicao) &&
+        imagemDecoracoes.complete &&
+        imagemDecoracoes.naturalWidth > 0
+    ) {
+        const decoracao = decoracaoEmEdicao || decoracaoSelecionada;
+        const centroX = modoDecoracao ? mouseX : decoracao.posX;
+        const centroY = modoDecoracao ? mouseY : decoracao.posY;
+
+        ctx.save();
+        ctx.globalAlpha = 0.6;
+
+        ctx.drawImage(
+            imagemDecoracoes,
+            decoracao.sx,
+            decoracao.sy,
+            decoracao.sw,
+            decoracao.sh,
+            centroX - decoracao.largura / 2,
+            centroY - decoracao.altura / 2,
+            decoracao.largura,
+            decoracao.altura
+        );
+
+        ctx.restore();
+
+        const x = centroX - decoracao.largura / 2;
+        const y = centroY - decoracao.altura / 2;
+
+        // Desenha a caixa de seleção
+        ctx.save();
+
+        ctx.strokeStyle = "#D8F3FF";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+
+        ctx.strokeRect(
+            x,
+            y,
+            decoracao.largura,
+            decoracao.altura
+        );
+
+        // Desenha o controle no canto inferior direito
+        ctx.setLineDash([]);
+
+        const tamanhoAlca = 14;
+        const alcaX = x + decoracao.largura - tamanhoAlca / 2;
+        const alcaY = y + decoracao.altura - tamanhoAlca / 2;
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#31566B";
+
+        ctx.fillRect(alcaX, alcaY, tamanhoAlca, tamanhoAlca);
+        ctx.strokeRect(alcaX, alcaY, tamanhoAlca, tamanhoAlca);
+
+        // Desenha a setinha diagonal
+        ctx.beginPath();
+
+        ctx.moveTo(alcaX + 3, alcaY + 10);
+        ctx.lineTo(alcaX + 10, alcaY + 3);
+
+        ctx.moveTo(alcaX + 3, alcaY + 10);
+        ctx.lineTo(alcaX + 3, alcaY + 6);
+
+        ctx.moveTo(alcaX + 3, alcaY + 10);
+        ctx.lineTo(alcaX + 7, alcaY + 10);
+
+        ctx.moveTo(alcaX + 10, alcaY + 3);
+        ctx.lineTo(alcaX + 6, alcaY + 3);
+
+        ctx.moveTo(alcaX + 10, alcaY + 3);
+        ctx.lineTo(alcaX + 10, alcaY + 7);
+
+        ctx.stroke();
+
+        ctx.restore();
     }
 
     if (modoAlimentacao && imagemRacao.complete && imagemRacao.naturalWidth > 0) {
@@ -925,6 +1202,26 @@ function gerarPosicaoLivre() {
             }
         }
 
+        if (modoDecoracao && decoracaoSelecionada) {
+            const decoracao = decoracaoSelecionada;
+
+            ctx.globalAlpha = 0.6;
+
+            ctx.drawImage(
+                imagemDecoracoes,
+                decoracao.sx,
+                decoracao.sy,
+                decoracao.sw,
+                decoracao.sh,
+                mouseX - decoracao.largura / 2,
+                mouseY - decoracao.altura / 2,
+                decoracao.largura,
+                decoracao.altura
+            );
+
+            ctx.globalAlpha = 1;
+        }
+
         if (!sobreposto) {
             return { x: x, y: y };
         }
@@ -983,6 +1280,59 @@ function criarGaleria() {
         galeriaPeixes.style.display = "none";
         });
     }
+}
+
+function criarGaleriaDecoracoes() {
+    for (let decoracao of catalogoDecoracoes) {
+        const miniatura = document.createElement("canvas");
+
+        miniatura.width = 100;
+        miniatura.height = 80;
+
+        const miniCtx = miniatura.getContext("2d");
+
+        const escala = Math.min(
+            miniatura.width / decoracao.sw,
+            miniatura.height / decoracao.sh
+        );
+
+        const largura = decoracao.sw * escala;
+        const altura = decoracao.sh * escala;
+
+        const x = (miniatura.width - largura) / 2;
+        const y = (miniatura.height - altura) / 2;
+  
+
+        miniCtx.drawImage(
+            imagemDecoracoes,
+            decoracao.sx,
+            decoracao.sy,
+            decoracao.sw,
+            decoracao.sh,
+            x,
+            y,
+            largura,
+            altura
+        );
+
+
+        listaDecoracoes.appendChild(miniatura);
+
+        miniatura.addEventListener("click", function() {
+            decoracaoSelecionada = {
+                ...decoracao,
+                posX: canvas.width / 2,
+                posY: canvas.height / 2,
+                largura: 100,
+                altura: 100 * (decoracao.sh / decoracao.sw)
+            };
+
+            modoDecoracao = true;
+            galeriaDecoracoes.style.display = "none";
+        });
+    }
+
+    galeriaDecoracoesCriada = true;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
