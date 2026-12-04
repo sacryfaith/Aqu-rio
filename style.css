@@ -34,8 +34,6 @@ canvas {
 #botaoMenu:hover {
     transform: scale(1.08);
 }
-
-
 #menuAquario {
     display: none;
     position: absolute;
@@ -47,7 +45,6 @@ canvas {
     background-size: 100% 100%;
     background-repeat: no-repeat;
     z-index: 15;
-    display: none;
     align-items: center;
     justify-content: center;
     flex-direction: column;
