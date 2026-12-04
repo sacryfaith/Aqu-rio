@@ -12,12 +12,46 @@ const galeriaDecoracoes = document.getElementById("galeriaDecoracoes");
 const listaDecoracoes = document.getElementById("listaDecoracoes");
 const opcaoDecoracoes = document.getElementById("opcaoDecoracoes");
 const fecharGaleriaDecoracoes = document.getElementById("fecharGaleriaDecoracoes");
-const imagemLixeira = new Image();
-imagemLixeira.src = "Imagens/lixeira.png";
-const imagemDecoracoes = new Image();
-imagemDecoracoes.src = "Imagens/decoracoes.png";
 let galeriaDecoracoesCriada = false;
 
+let fundoCarregado = false;
+let peixesCarregados = false;
+
+// Função para carregar imagens
+function carregarImagem(caminho, aoCarregar = null) {
+    const imagem = new Image();
+
+    imagem.onload = function() {
+        console.log(`Imagem carregada: ${caminho}`);
+
+        if (typeof aoCarregar === "function") {
+            aoCarregar(imagem);
+        }
+    };
+
+    imagem.onerror = function() {
+        console.error(`Erro ao carregar a imagem: ${caminho}`);
+    };
+
+    imagem.src = caminho;
+
+    return imagem;
+}
+
+// Imagens principais
+const imagemLixeira = carregarImagem("Imagens/lixeira.png");
+
+const imagemDecoracoes = carregarImagem(
+    "Imagens/decoracoes.png",
+    function() {
+        if (
+            galeriaDecoracoes.style.display === "block" &&
+            !galeriaDecoracoesCriada
+        ) {
+            criarGaleriaDecoracoes();
+        }
+    }
+);
 
 botaoMenu.addEventListener("click", function() {
     if (menuAquario.style.display === "flex") {
@@ -37,7 +71,11 @@ opcaoDecoracoes.addEventListener("click", function() {
     menuAquario.style.display = "none";
     galeriaDecoracoes.style.display = "block";
 
-    if (!galeriaDecoracoesCriada) {
+    if (
+        !galeriaDecoracoesCriada &&
+        imagemDecoracoes.complete &&
+        imagemDecoracoes.naturalWidth > 0
+    ) {
         criarGaleriaDecoracoes();
     }
 });
@@ -60,21 +98,23 @@ canvas.addEventListener("mouseup", function() {
 });
 
 //Desenha o fundo do aquário e deixa a imagem nas dimensões corretas, centralizada, sem distorção e cobrindo toda a tela
-const fundo = new Image();
-
-fundo.src = "Imagens/fundoDoAquario.jpg";
+const fundo = carregarImagem(
+    "Imagens/fundoDoAquario.jpg",
+    function() {
+        fundoCarregado = true;
+        iniciarAquario();
+    }
+);
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-const imagemRacao = new Image();
-imagemRacao.src = "Imagens/racao.png";
+const imagemRacao = carregarImagem("Imagens/racao.png");
 
 const graosRacao = [];
 const racoes = [];
 const decoracoes = [];
 
 for (let i = 1; i <= 3; i++) {
-    const grao = new Image();
-    grao.src = `Imagens/grao${i}.png`;
+    const grao = carregarImagem(`Imagens/grao${i}.png`);
     graosRacao.push(grao);
 }
 
@@ -94,7 +134,7 @@ let ignorarCliqueAposRedimensionar = false;
 let decoracaoEmEdicao = null;
 let arrastandoDecoracao = false;
 let decoracaoArrastada = null;
-
+let mostrarInstrucoes = true;
 
 
 canvas.addEventListener("mousemove", function(event) {
@@ -201,7 +241,7 @@ canvas.addEventListener("mousedown", function(event) {
 });
 
 canvas.addEventListener("dblclick", function(event) {
-    if (modoAlimentacao || modoDecoracao) return;
+    if (mostrarInstrucoes || modoAlimentacao || modoDecoracao) return;
 
     const retangulo = canvas.getBoundingClientRect();
 
@@ -566,8 +606,7 @@ const nomesSujeira = [
 ];
 
 for (let nome of nomesSujeira) {
-    const imagem = new Image();
-    imagem.src = `Imagens/${nome}.png`;
+    const imagem = carregarImagem(`Imagens/${nome}.png`);
     imagensSujeira.push(imagem);
 }
 
@@ -585,6 +624,28 @@ canvas.addEventListener("click", function(event) {
 
     const mouseY = (event.clientY - retangulo.top) *
                    (canvas.height / retangulo.height);
+
+        // Verifica se a janela de instruções está aberta
+    if (mostrarInstrucoes) {
+
+        // Área do botão X
+        const botaoX = 690;
+        const botaoY = 82;
+        const larguraBotao = 32;
+        const alturaBotao = 32;
+
+        // Verifica se o usuário clicou no X
+        if (
+            mouseX >= botaoX &&
+            mouseX <= botaoX + larguraBotao &&
+            mouseY >= botaoY &&
+            mouseY <= botaoY + alturaBotao
+        ) {
+            mostrarInstrucoes = false;
+        }
+
+        return;
+    }
     
     if (decoracaoEmEdicao && !modoDecoracao) {
         const decoracao = decoracaoEmEdicao;
@@ -695,8 +756,16 @@ const especies = [
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // Carregamento do spritesheet
-const spritePeixes1 = new Image();
-spritePeixes1.src = "Imagens/spritePeixes1.png";
+const spritePeixes1 = carregarImagem(
+    "Imagens/spritePeixes1.png",
+    function(imagem) {
+        console.log("Largura:", imagem.naturalWidth);
+        console.log("Altura:", imagem.naturalHeight);
+
+        peixesCarregados = true;
+        iniciarAquario();
+    }
+);
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // Função para desenhar o peixe-palhaço e que faz ele virar de um lado para o outro quando chega nas bordas do canvas
@@ -956,6 +1025,77 @@ function criarExcremento() {
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+function desenharInstrucoes() {
+    if (!mostrarInstrucoes) return;
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+
+    // Escurece o aquário ao fundo
+    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Desenha o painel principal
+    const painelX = 160;
+    const painelY = 70;
+    const painelLargura = 580;
+    const painelAltura = 360;
+
+    ctx.fillStyle = "#EAF6FA";
+    ctx.fillRect(painelX, painelY, painelLargura, painelAltura);
+
+    ctx.strokeStyle = "#31566B";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(painelX, painelY, painelLargura, painelAltura);
+
+    // Título
+    ctx.font = "bold 30px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#31566B";
+    ctx.strokeText("BEM-VINDO AO AQUÁRIO!", 450, 110);
+
+    ctx.fillStyle = "#24AFC2";
+    ctx.fillText("BEM-VINDO AO AQUÁRIO!", 450, 110);
+
+
+    // Instruções
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 19px Arial";
+    ctx.fillStyle = "#24465B";
+
+    ctx.fillText("PEIXES", 185, 155);
+    ctx.fillText("ALIMENTAÇÃO", 185, 210);
+    ctx.fillText("DECORAÇÕES", 185, 265);
+    ctx.fillText("EDIÇÃO", 185, 320);
+    ctx.fillText("LIMPEZA", 185, 375);
+
+    // Descrições
+    ctx.font = "16px Arial";
+    ctx.fillStyle = "#426477";
+
+    ctx.fillText("Abra o menu e escolha os peixes para adicionar ao aquário.", 185, 177);
+    ctx.fillText("Selecione o alimento e clique no aquário para alimentar os peixes.", 185, 232);
+    ctx.fillText("Escolha uma decoração e clique no aquário para posicioná-la.", 185, 287);
+    ctx.fillText("Dê dois cliques em uma decoração para selecioná-la e editá-la.", 185, 342);
+    ctx.fillText("Arraste os peixes ou as decorações até a lixeira para removê-los.", 185, 397);
+
+    // Botão de fechar
+    ctx.fillStyle = "#31566B";
+    ctx.fillRect(690, 82, 32, 32);
+
+    ctx.font = "bold 22px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText("X", 706, 98);
+
+    ctx.restore();
+}
+
 //Função que atualiza o aquário, desenhando o fundo e chamando a função de animação do peixe
 function atualizarAquario() {
     ctx.imageSmoothingEnabled = false;
@@ -1143,15 +1283,13 @@ function atualizarAquario() {
             );
         }
     }
+    desenharInstrucoes();
 
     requestAnimationFrame(atualizarAquario);
 }
 
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-let fundoCarregado = false;
-let peixesCarregados = false;
 
 function iniciarAquario() {
     if (fundoCarregado && peixesCarregados) {
@@ -1160,19 +1298,6 @@ function iniciarAquario() {
         atualizarAquario();
     }
 }
-
-fundo.onload = function() {
-    fundoCarregado = true;
-    iniciarAquario();
-};
-
-spritePeixes1.onload = function() {
-    console.log("Largura:", spritePeixes1.naturalWidth);
-    console.log("Altura:", spritePeixes1.naturalHeight);
-    
-    peixesCarregados = true;
-    iniciarAquario();
-};
 
 
 const framesPeixe = [0, 256, 512]
