@@ -15,7 +15,6 @@ const listaDecoracoes = document.getElementById("listaDecoracoes");
 const opcaoDecoracoes = document.getElementById("opcaoDecoracoes");
 const fecharGaleriaDecoracoes = document.getElementById("fecharGaleriaDecoracoes");
 
-
 // 2. VARIÁVEIS GLOBAIS E ESTADOS DO JOGO
 
 // Estados de carregamento
@@ -393,9 +392,7 @@ const catalogoDecoracoes = [
 const peixes = [];
 const racoes = [];
 const sujeiras = [];
-const intervalosSujeira = [5, 10, 15, 20];
-
-
+const intervalosSujeira = [2, 4, 6, 8];
 
 // 8. SISTEMA DOS PEIXES
 
@@ -419,7 +416,6 @@ function desenharPeixe(peixe) {
     if (peixe.direcao === -1) {
         angulo = -angulo;
     }
-    
 
     ctx.rotate(angulo);
 
