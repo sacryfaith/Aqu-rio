@@ -973,7 +973,6 @@ function atualizarAquario() {
     ctx.drawImage(fundo, 0, 0, canvas.width, canvas.height);
 
     // Mantém a imagem sem suavização e desenha as decorações já colocadas.
-    ctx.imageSmoothingEnabled = false;
     for (let decoracao of decoracoesColocadas) {
         ctx.drawImage(
             imagemDecoracoes,
